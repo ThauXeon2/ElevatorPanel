@@ -18,6 +18,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0">
+            <TextBlock Text="{Binding StatusText}" />
             <TextBlock Text="{Binding FloorName}"/>
             <TextBlock Text="{Binding Door, StringFormat='Door: {0}'}" />
             <TextBlock Text="{Binding PassangerCount, StringFormat='Passengers: {0}'}" />
@@ -31,6 +32,7 @@
             <Button Content="Close Door" Command="{Binding CloseDoorCommand}" />
             <Button Content="Passenger In" Command="{Binding PassangerInCommand}" />
             <Button Content="Passenger Out" Command="{Binding PassangerOutCommand}" />
+            <CheckBox Content="Service Mode" IsChecked="{Binding IsServiceMode}" />
         </StackPanel>
     </Grid>
 </Window>

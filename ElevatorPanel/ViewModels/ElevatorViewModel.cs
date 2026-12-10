@@ -47,7 +47,7 @@ namespace ElevatorPanel.ViewModels
             _ => "Unknown Floor"
         };
         private DoorState _door = DoorState.Closed;
-        public DoorState Door { get => _door; set { _door = value; OnPropertyChanged(); } }
+        public DoorState Door { get => _door; set { _door = value; OnPropertyChanged(); OnPropertyChanged(nameof(StatusText)); } }
         public void OpenDoor()
         {
             Door = DoorState.Open;
@@ -95,9 +95,10 @@ namespace ElevatorPanel.ViewModels
             PassangerInCommand = new RelayCommand(PassangerIn);
             PassangerOutCommand = new RelayCommand(PassangerOut);
         }
-        private bool IsReadyToMove() => IsOverloaded ? (Message = "The elevator is overloaded", false).Item2 : Door != DoorState.Open || (Message = "Close the door first", false).Item2;
+        //Ultimate operator: Nested expansion
+        private bool IsReadyToMove() => IsServiceMode ? (Message = "The elevator is out of service", false).Item2 : IsOverloaded ? (Message = "The elevator is overloaded", false).Item2 : Door != DoorState.Open || (Message = "Close the door first", false).Item2;
         private int _passangerCount = 0;
-        public int PassangerCount { get => _passangerCount; set { _passangerCount = value; OnPropertyChanged(); OnPropertyChanged(nameof(TotalWeight)); OnPropertyChanged(nameof(IsOverloaded)); OnPropertyChanged(nameof(WeightColor)); } }
+        public int PassangerCount { get => _passangerCount; set { _passangerCount = value; OnPropertyChanged(); OnPropertyChanged(nameof(TotalWeight)); OnPropertyChanged(nameof(IsOverloaded)); OnPropertyChanged(nameof(WeightColor)); OnPropertyChanged(nameof(StatusText)); } }
         public int TotalWeight => PassangerCount * 75;
         public bool IsOverloaded => TotalWeight > 400;
         public void PassangerIn()
@@ -127,5 +128,9 @@ namespace ElevatorPanel.ViewModels
         public RelayCommand PassangerInCommand { get; }
         public RelayCommand PassangerOutCommand { get; }
         public string WeightColor => IsOverloaded ? "Red" : "Black";
+        private bool _isServiceMode = false;
+        public bool IsServiceMode { get => _isServiceMode; set { _isServiceMode = value; OnPropertyChanged(); Message = string.Empty; OnPropertyChanged(nameof(StatusText)); } }
+        //Ultimate operator2.0: Nested expansion
+        public string StatusText => IsServiceMode ? "Out of Service" : IsOverloaded ? "Overloaded" : Door != DoorState.Open ? "Door open" : $"Ready: {FloorName}";
     }
 }
