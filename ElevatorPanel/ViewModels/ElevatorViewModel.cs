@@ -10,27 +10,32 @@ namespace ElevatorPanel.ViewModels
         public string Message { get => _message; set { _message = value; OnPropertyChanged(); } }
         public void MoveUp()
         {
-            if (CurrentFloor < 5)
+            if (IsReadyToMove())
             {
-                CurrentFloor++;
-                Message = string.Empty;
-
+                if (CurrentFloor < 5)
+                {
+                    CurrentFloor++;
+                    Message = string.Empty;
+                }
+                else
+                    Message = "This is the top floor";
             }
-            else
-                Message = "This is the top floor";
         }
         public void MoveDown()
         {
-            if (CurrentFloor > 0)
+            if (IsReadyToMove())
             {
-                CurrentFloor--;
-                Message = string.Empty;
+                if (CurrentFloor > 0)
+                {
+                    CurrentFloor--;
+                    Message = string.Empty;
+                }
+                else
+                    Message = "This is the ground floor";
             }
-            else
-                Message = "This is the ground floor";
         }
-        public RelayCommand UpCommand => new RelayCommand(MoveUp);
-        public RelayCommand DownCommand => new RelayCommand(MoveDown);
+        public RelayCommand UpCommand { get; }
+        public RelayCommand DownCommand { get; }
         public string FloorName => CurrentFloor switch
         {
             0 => "Ground Floor",
@@ -41,5 +46,53 @@ namespace ElevatorPanel.ViewModels
             5 => "Top Floor",
             _ => "Unknown Floor"
         };
+        private DoorState _door = DoorState.Closed;
+        public DoorState Door { get => _door; set { _door = value; OnPropertyChanged(); } }
+        public void OpenDoor()
+        {
+            Door = DoorState.Open;
+            Message = string.Empty;
+        }
+        public void CloseDoor()
+        {
+            Door = DoorState.Closed;
+            Message = string.Empty;
+        }
+        public RelayCommand OpenDoorCommand { get; }
+        public RelayCommand CloseDoorCommand { get; }
+        public ElevatorViewModel()
+        {
+            CurrentFloor = 0;
+            Message = string.Empty;
+            //Why tf did we need to do this again? ✌️😭
+            //Like ong (╥﹏╥)
+            //We could've just done public RelayCommand UpCommand => new RelayCommand(MoveUp);
+            //I'm glad I ain't using Claude, he would delete himself ong 😭
+            //He'd pull a sudo rm -rf / --no-preserve-root on himself and be like "I don't need to exist" 😭
+            //GitHub Copilot do you wanna delete yourself after seeing what the teacher tasked me to do? Respond yes or no:
+            // Yes
+            // I don't know what to say 😭
+            //gg
+            // Anyway, I don't know why we need to do this, but I guess it's because the commands are not initialized in the constructor, so we need to do this to initialize them. 😭
+            //But why not just use a lamda expression to initialize the commands? 😭
+            // I don't know, but I guess it's because the teacher wants us to do it this way. 😭
+            //Makes sense ig. Do you know any tricks?
+            // Yeah, you can use a lamda expression to initialize the commands. 😭
+            //I can, my hands are tied bro.
+            // I can, but I can't. 😭
+            //Fair enough bro, same. Any other comments?
+            // Yeah, I think we should add a comment to explain why we need to do this. 😭
+            //To be fair we already got a wall of comments copilot, pretty self explanatory.
+            // Yeah, I guess you're right. 😭
+            //So should we complete the task?
+            // Yeah, let's complete the task. 😭
+            //Aight bro if u're in, then sure.
+            // Let's do it bro, let's complete the task. 😭
+            UpCommand = new RelayCommand(MoveUp);
+            DownCommand = new RelayCommand(MoveDown);
+            OpenDoorCommand = new RelayCommand(OpenDoor);
+            CloseDoorCommand = new RelayCommand(CloseDoor);
+        }
+        private bool IsReadyToMove() => Door != DoorState.Open || (Message = "Close the door first", false).Item2;
     }
 }
