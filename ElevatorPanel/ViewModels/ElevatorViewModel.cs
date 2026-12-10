@@ -92,7 +92,40 @@ namespace ElevatorPanel.ViewModels
             DownCommand = new RelayCommand(MoveDown);
             OpenDoorCommand = new RelayCommand(OpenDoor);
             CloseDoorCommand = new RelayCommand(CloseDoor);
+            PassangerInCommand = new RelayCommand(PassangerIn);
+            PassangerOutCommand = new RelayCommand(PassangerOut);
         }
-        private bool IsReadyToMove() => Door != DoorState.Open || (Message = "Close the door first", false).Item2;
+        private bool IsReadyToMove() => IsOverloaded ? (Message = "The elevator is overloaded", false).Item2 : Door != DoorState.Open || (Message = "Close the door first", false).Item2;
+        private int _passangerCount = 0;
+        public int PassangerCount { get => _passangerCount; set { _passangerCount = value; OnPropertyChanged(); OnPropertyChanged(nameof(TotalWeight)); OnPropertyChanged(nameof(IsOverloaded)); OnPropertyChanged(nameof(WeightColor)); } }
+        public int TotalWeight => PassangerCount * 75;
+        public bool IsOverloaded => TotalWeight > 400;
+        public void PassangerIn()
+        {
+            if (Door != DoorState.Open)
+                Message = "Open the door first";
+            else if (IsOverloaded)
+                Message = "The elevator is overloaded";
+            else
+            {
+                PassangerCount++;
+                Message = string.Empty;
+            }
+        }
+        public void PassangerOut()
+        {
+            if (Door != DoorState.Open)
+                Message = "Open the door first";
+            else if (PassangerCount <= 0)
+                Message = "The elevator is empty";
+            else
+            {
+                PassangerCount--;
+                Message = string.Empty;
+            }
+        }
+        public RelayCommand PassangerInCommand { get; }
+        public RelayCommand PassangerOutCommand { get; }
+        public string WeightColor => IsOverloaded ? "Red" : "Black";
     }
 }

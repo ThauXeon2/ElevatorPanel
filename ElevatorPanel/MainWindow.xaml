@@ -6,6 +6,11 @@
         xmlns:local="clr-namespace:ElevatorPanel"
         mc:Ignorable="d"
         Title="MainWindow" Height="450" Width="800">
+    <Window.Resources>
+        <Style TargetType="TextBlock" x:Key="WeightStyle">
+            <Setter Property="Foreground" Value="{Binding WeightColor}" />
+        </Style>
+    </Window.Resources>
     <Grid>
         <!--yes-->
         <Grid.ColumnDefinitions>
@@ -15,6 +20,8 @@
         <StackPanel Grid.Column="0">
             <TextBlock Text="{Binding FloorName}"/>
             <TextBlock Text="{Binding Door, StringFormat='Door: {0}'}" />
+            <TextBlock Text="{Binding PassangerCount, StringFormat='Passengers: {0}'}" />
+            <TextBlock Text="{Binding TotalWeight, StringFormat='Weight: {0} kg'}" Style="{StaticResource WeightStyle}" />
             <TextBlock Text="{Binding Message}"/>
         </StackPanel>
         <StackPanel Grid.Column="1">
@@ -22,6 +29,8 @@
             <Button Content="Down" Command="{Binding DownCommand}" />
             <Button Content="Open Door" Command="{Binding OpenDoorCommand}" />
             <Button Content="Close Door" Command="{Binding CloseDoorCommand}" />
+            <Button Content="Passenger In" Command="{Binding PassangerInCommand}" />
+            <Button Content="Passenger Out" Command="{Binding PassangerOutCommand}" />
         </StackPanel>
     </Grid>
 </Window>
